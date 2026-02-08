@@ -53,7 +53,16 @@ export const authAPI = {
       }
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error;
+      if (error.response) {
+        // Server responded with error status
+        throw error.response.data || { message: 'Server error occurred' };
+      } else if (error.request) {
+        // Request was made but no response received
+        throw { message: 'Network error: Unable to reach server' };
+      } else {
+        // Something else happened
+        throw { message: error.message || 'An unexpected error occurred' };
+      }
     }
   },
 
@@ -67,15 +76,29 @@ export const authAPI = {
       }
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error;
+      if (error.response) {
+        // Server responded with error status
+        throw error.response.data || { message: 'Server error occurred' };
+      } else if (error.request) {
+        // Request was made but no response received
+        throw { message: 'Network error: Unable to reach server' };
+      } else {
+        // Something else happened
+        throw { message: error.message || 'An unexpected error occurred' };
+      }
     }
   },
 
   // User logout
   async logout() {
-    // Remove token from storage
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
+    try {
+      // Remove token from storage
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+    } catch (error: any) {
+      console.error('Logout error:', error);
+      throw { message: error.message || 'An error occurred during logout' };
+    }
   }
 };
 

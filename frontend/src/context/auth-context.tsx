@@ -51,8 +51,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string) => {
     setLoading(true);
     try {
-      // Use the authAPI service instead of direct fetch
-      const data = await import('@/services/auth-api').then(mod => mod.authAPI.login({ email, password }));
+      // Import the authAPI service and call login
+      const authModule = await import('@/services/auth-api');
+      const data = await authModule.authAPI.login({ email, password });
 
       // Extract token from response
       const token = data.token?.access_token || data.access_token;
@@ -71,8 +72,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (email: string, password: string) => {
     setLoading(true);
     try {
-      // Use the authAPI service instead of direct fetch
-      const data = await import('@/services/auth-api').then(mod => mod.authAPI.register({ email, password }));
+      // Import the authAPI service and call register
+      const authModule = await import('@/services/auth-api');
+      const data = await authModule.authAPI.register({ email, password });
 
       // Extract token from response
       const token = data.token?.access_token || data.access_token;
@@ -90,8 +92,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
-      // Use the authAPI service for logout
-      await import('@/services/auth-api').then(mod => mod.authAPI.logout());
+      // Import the authAPI service and call logout
+      const authModule = await import('@/services/auth-api');
+      await authModule.authAPI.logout();
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
