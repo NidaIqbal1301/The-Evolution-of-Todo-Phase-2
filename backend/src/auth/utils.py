@@ -4,14 +4,15 @@ import os
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
+from ..config import settings
 
 # Password hashing context - using argon2 instead of bcrypt to avoid 72-byte limit
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
 # JWT configuration
-SECRET_KEY = os.getenv("BETTER_AUTH_SECRET", "your-default-secret-key-change-in-production")
-ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
+SECRET_KEY = settings.better_auth_secret
+ALGORITHM = settings.jwt_algorithm
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
 
 class Token(BaseModel):
     access_token: str

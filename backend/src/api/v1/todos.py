@@ -109,6 +109,37 @@ async def update_todo(
 
     return db_todo
 
+@router.patch("/{todo_id}/toggle", response_model=TodoRead)
+async def toggle_todo_completion(
+    todo_id: uuid.UUID,
+    current_user_id: str = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    """
+    Toggle the completion status of a specific todo by ID.
+    Only succeeds if the todo belongs to the authenticated user.
+    """
+    # First check if the todo exists and belongs to the user
+    statement = select(Todo).where(Todo.id == todo_id).where(Todo.owner_id == current_user_id)
+    db_todo = session.exec(statement).first()
+
+    if not db_todo:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Todo not found or you don't have permission to update it"
+        )
+
+    # Toggle the completion status
+    db_todo.completed = not db_todo.completed
+    db_todo.updated_at = datetime.utcnow()
+
+    session.add(db_todo)
+    session.commit()
+    session.refresh(db_todo)
+
+    return db_todo
+
+
 @router.delete("/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_todo(
     todo_id: uuid.UUID,

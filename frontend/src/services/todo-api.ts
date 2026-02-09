@@ -66,7 +66,7 @@ export const todoAPI = {
   // Update a todo
   async updateTodo(id: string, todoData: { title?: string; description?: string; completed?: boolean }) {
     try {
-      const response = await apiClient.put(`/todos/${id}`, todoData);
+      const response = await apiClient.patch(`/todos/${id}`, todoData);
       return response;
     } catch (error: any) {
       throw error;

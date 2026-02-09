@@ -5,7 +5,8 @@ from datetime import timedelta
 import uuid
 from sqlmodel import Session, select
 from ...models.user import UserCreate, User, UserRead
-from ...auth.utils import get_password_hash, create_access_token, verify_password
+from ...auth.utils import get_password_hash, verify_password
+from ...core.security import create_access_token
 from ...auth.dependencies import security_scheme
 from ...logging_config import log_auth_event, log_security_event
 from ...database.session import get_session
@@ -71,7 +72,7 @@ async def register_user(user_data: UserRegisterRequest, session: Session = Depen
     # Create access token
     access_token_expires = timedelta(minutes=15)  # 15 minutes
     access_token = create_access_token(
-        data={"sub": user_data.email, "user_id": str(db_user.id)},
+        data={"sub": str(db_user.id), "user_email": user_data.email},
         expires_delta=access_token_expires
     )
 
@@ -142,7 +143,7 @@ async def login_user(login_data: UserLoginRequest, session: Session = Depends(ge
     # Create access token
     access_token_expires = timedelta(minutes=15)  # 15 minutes
     access_token = create_access_token(
-        data={"sub": login_data.email, "user_id": str(user_record.id)},
+        data={"sub": str(user_record.id), "user_email": login_data.email},
         expires_delta=access_token_expires
     )
 
